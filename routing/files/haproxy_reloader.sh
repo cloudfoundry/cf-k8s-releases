@@ -8,5 +8,5 @@ if [ "${IS_DRAINING:-false}" = true ]; then
 fi
 
 reload_response=$(printf 'reload\n' | socat -t 300 - UNIX-CONNECT:/haproxy/master.sock)
-printf '%s\n' "$reload_response"
+printf 'HAProxy reload result: %s\n' "$reload_response"
 printf '%s\n' "$reload_response" | grep -q '^Success=1$'
