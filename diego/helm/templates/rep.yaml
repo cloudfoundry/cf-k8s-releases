@@ -31,6 +31,7 @@ spec:
         {{- end }}
     spec:
       serviceAccountName: rep
+      terminationGracePeriodSeconds: {{ add .Values.rep.evacuationTimeoutInSeconds .Values.rep.containers.gracefulShutdownIntervalInSeconds 5 }}
       hostPID: true
       hostUsers: true
       initContainers:
@@ -102,6 +103,25 @@ spec:
             cp /bin/healthcheck /var/lib/rep/healthcheck/healthcheck
 
             exec /bin/rep --config /tmp/rep.json
+          {{ if .Values.rep.evacuationTimeoutInSeconds }}
+          lifecycle:
+            preStop:
+              exec:
+                command:
+                  - /bin/bash
+                  - -ec
+                  - |
+                    curl_args=(
+                      --fail --silent --show-error --connect-timeout 5 --max-time 10
+                      --cacert /etc/ssl/certs/rep/ca.crt
+                      --cert /etc/ssl/certs/rep/tls.crt
+                      --key /etc/ssl/certs/rep/tls.key
+                    )
+                    curl "${curl_args[@]}" -X POST "https://{{ .Values.rep.listenAddrAdmin }}/evacuate"
+                    while curl "${curl_args[@]}" "https://{{ .Values.rep.listenAddrAdmin }}/ping" >/dev/null 2>&1; do
+                      sleep 5
+                    done
+          {{- end }}
           ports:
             - containerPort: 1801
               hostPort: 1801
