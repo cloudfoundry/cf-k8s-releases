@@ -173,6 +173,10 @@ spec:
         - name: route-emitter-config
           secret:
             secretName: route-emitter-config
+      {{- if .Values.routeEmitter.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.routeEmitter.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.routeEmitter.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.routeEmitter.nodeSelector | nindent 8 }}

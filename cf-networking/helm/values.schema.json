@@ -372,6 +372,9 @@
         "nodeSelector": {
           "type": ["object", "null"]
         },
+        "topologySpreadConstraints": {
+          "type": ["array", "null"]
+        },
         "uaaClientSecret": {
           "type": "string"
         },

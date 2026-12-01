@@ -54,6 +54,10 @@ spec:
               readOnly: true
             - name: cc-uploader-config
               mountPath: /cc-uploader
+      {{- if .Values.ccUploader.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.ccUploader.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.ccUploader.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.ccUploader.nodeSelector | nindent 8 }}

@@ -272,6 +272,10 @@ spec:
         - name: containerd-fifo
           hostPath:
             path: /var/lib/rep/containerd_fifo
+      {{- if .Values.rep.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.rep.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.rep.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.rep.nodeSelector | nindent 8 }}

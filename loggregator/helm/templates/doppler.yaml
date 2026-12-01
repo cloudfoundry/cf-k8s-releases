@@ -66,6 +66,10 @@ spec:
           readinessProbe:
             tcpSocket:
               port: {{ .Values.doppler.grpcPort }}
+      {{- if .Values.doppler.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.doppler.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.doppler.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.doppler.nodeSelector | nindent 8 }}

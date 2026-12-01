@@ -680,6 +680,9 @@
             "null"
           ]
         },
+        "topologySpreadConstraints": {
+          "type": ["array", "null"]
+        },
         "resources": {
           "type": [
             "object",

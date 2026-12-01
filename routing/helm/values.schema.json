@@ -728,6 +728,9 @@
             "null"
           ]
         },
+        "topologySpreadConstraints": {
+          "type": ["array", "null"]
+        },
         "tolerations": {
           "type": [
             "array",

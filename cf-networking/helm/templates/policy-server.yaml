@@ -180,6 +180,10 @@ spec:
           volumeMounts:
             - name: udp-forwarder
               mountPath: /etc/ssl/certs/udp-forwarder
+      {{- if .Values.policyServer.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.policyServer.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.policyServer.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.policyServer.nodeSelector | nindent 8 }}

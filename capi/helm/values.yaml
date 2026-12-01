@@ -7,6 +7,7 @@ ccDeploymentUpdater:
   replicas: 1
   resources: ~
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
 
 ccWorker:
@@ -18,6 +19,7 @@ ccWorker:
   cleanup:
     timeoutSeconds: 30
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
 
 ccUploader:
@@ -35,6 +37,7 @@ ccUploader:
     tag: ""
     imagePullPolicy: IfNotPresent
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
   config:
     httpsPort: 9091
@@ -56,6 +59,7 @@ ccWorkerClock:
   replicas: 1
   resources: ~
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
 
 cloudController:
@@ -79,6 +83,7 @@ cloudController:
     tag: ""
     imagePullPolicy: IfNotPresent
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
   config:
     systemDomain: cf.127-0-0-1.nip.io
@@ -486,6 +491,7 @@ tpsWatcher:
     tag: ""
     imagePullPolicy: IfNotPresent
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
   config:
     logLevel: info

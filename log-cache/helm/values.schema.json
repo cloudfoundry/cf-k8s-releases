@@ -215,6 +215,9 @@
         "nodeSelector": {
           "type": ["object", "null"]
         },
+        "topologySpreadConstraints": {
+          "type": ["array", "null"]
+        },
         "resources": {
           "type": ["object", "null"]
         },
@@ -490,6 +493,9 @@
         },
         "nodeSelector": {
           "type": ["object", "null"]
+        },
+        "topologySpreadConstraints": {
+          "type": ["array", "null"]
         },
         "resources": {
           "type": ["object", "null"]

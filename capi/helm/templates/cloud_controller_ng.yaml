@@ -265,6 +265,10 @@ spec:
               mountPath: /etc/nginx/prom_scraper_mtls.conf
               subPath: prom_scraper_mtls.conf
             {{- end }}
+      {{- if .Values.cloudController.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.cloudController.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.cloudController.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.cloudController.nodeSelector | nindent 8 }}

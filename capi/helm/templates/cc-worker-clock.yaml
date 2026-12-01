@@ -58,6 +58,10 @@ spec:
               mountPath: /etc/cloud-controller
             - name: tmpdir
               mountPath: /tmp
+      {{- if .Values.ccWorkerClock.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.ccWorkerClock.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.ccWorkerClock.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.ccWorkerClock.nodeSelector | nindent 8 }}
