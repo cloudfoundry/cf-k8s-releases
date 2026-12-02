@@ -46,6 +46,13 @@ jobs:
           yq -e -i '.tpsWatcher.image.repository = "tps-watcher"' helm/values.yaml
           yq -e -i '.routeRegistrar.image.repository = "route-registrar"' helm/values.yaml
 
+          yq -e -i '.ccUploader.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.cloudController.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.localWorker.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.nginx.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.tpsWatcher.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.routeRegistrar.image.tag = "latest"' helm/values.yaml
+
           cat >> ${{ github.workspace }}/state-values.yaml <<EOF
           charts:
             capi:
