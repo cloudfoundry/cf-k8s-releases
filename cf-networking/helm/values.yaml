@@ -61,6 +61,7 @@ policyServer:
     skipHostnameValidation: false
     connectTimeoutSeconds: 120
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
 serviceDiscoveryController:
   podLabels: ~

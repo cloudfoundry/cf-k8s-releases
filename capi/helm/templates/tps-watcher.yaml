@@ -71,6 +71,10 @@ spec:
               mountPath: /tps-watcher
             - name: tmp
               mountPath: /tmp
+      {{- if .Values.tpsWatcher.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.tpsWatcher.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.tpsWatcher.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.tpsWatcher.nodeSelector | nindent 8 }}

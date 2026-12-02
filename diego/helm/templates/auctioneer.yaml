@@ -81,6 +81,10 @@ spec:
               mountPath: /auctioneer
             - name: tmp
               mountPath: /tmp
+      {{- if .Values.auctioneer.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.auctioneer.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.auctioneer.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.auctioneer.nodeSelector | nindent 8 }}

@@ -69,6 +69,10 @@ spec:
             {{- end }}
             - name: ssh-proxy-config
               mountPath: /ssh-proxy
+      {{- if .Values.sshProxy.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.sshProxy.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.sshProxy.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.sshProxy.nodeSelector | nindent 8 }}

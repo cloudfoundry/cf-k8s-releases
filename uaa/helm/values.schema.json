@@ -66,6 +66,9 @@
     "nodeSelector": {
       "type": ["object", "null"]
     },
+    "topologySpreadConstraints": {
+      "type": ["array", "null"]
+    },
     "tolerations": {
       "type": ["array", "null"],
       "items": {

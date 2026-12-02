@@ -58,6 +58,10 @@ spec:
             {{- end }}
             - name: locket-config
               mountPath: /locket
+      {{- if .Values.locket.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.locket.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.locket.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.locket.nodeSelector | nindent 8 }}

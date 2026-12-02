@@ -176,4 +176,5 @@ syslogBindingCache:
     tag: ""
     imagePullPolicy: IfNotPresent
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~

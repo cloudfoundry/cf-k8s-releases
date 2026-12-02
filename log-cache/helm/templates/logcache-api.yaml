@@ -175,6 +175,10 @@ spec:
               mountPath: /etc/route-registrar-template
             - name: tmpdir
               mountPath: /tmp
+      {{- if $api.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml $api.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if $api.nodeSelector }}
       nodeSelector:
         {{- toYaml $api.nodeSelector | nindent 8 }}

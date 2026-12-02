@@ -54,6 +54,13 @@ jobs:
           yq -e -i '.boshDns.image.repository = "bosh-dns"' helm/values.yaml
           yq -e -i '.udpForwarder.image.repository = "udp-forwarder"' helm/values.yaml
 
+          yq -e -i '.policyServer.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.serviceDiscoveryController.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.boshDnsAdapter.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.routeRegistrar.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.boshDns.image.tag = "latest"' helm/values.yaml
+          yq -e -i '.udpForwarder.image.tag = "latest"' helm/values.yaml
+
           cat >> ${{ github.workspace }}/state-values.yaml <<EOF
           charts:
             cfNetworking:

@@ -171,6 +171,7 @@ gorouter:
     tag: ""
     imagePullPolicy: IfNotPresent
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
   resources: ~
 

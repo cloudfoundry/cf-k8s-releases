@@ -27,6 +27,7 @@ doppler:
     repository: ghcr.io/cloudfoundry/k8s/doppler
     tag: ""
     imagePullPolicy: IfNotPresent
+  topologySpreadConstraints: ~
   nodeSelector: ~
   tolerations: ~
 
@@ -116,6 +117,7 @@ trafficcontroller:
     tag: ""
     imagePullPolicy: IfNotPresent
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
 
 routeRegistrar:

@@ -42,6 +42,7 @@ auctioneer:
     tag: ""
     imagePullPolicy: IfNotPresent
   resources: ~
+  topologySpreadConstraints: ~
   nodeSelector: ~
   tolerations: ~
 
@@ -121,6 +122,7 @@ bbs:
     tag: ""
     imagePullPolicy: IfNotPresent
   resources: ~
+  topologySpreadConstraints: ~
   nodeSelector: ~
   tolerations: ~
 
@@ -150,6 +152,7 @@ fileserver:
     imagePullPolicy: IfNotPresent
   resources: ~
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
 
 locket:
@@ -193,6 +196,7 @@ locket:
     tag: ""
     imagePullPolicy: IfNotPresent
   resources: ~
+  topologySpreadConstraints: ~
   nodeSelector: ~
   tolerations: ~
 
@@ -252,6 +256,7 @@ sshProxy:
     tag: ""
     imagePullPolicy: IfNotPresent
   resources: ~
+  topologySpreadConstraints: ~
   nodeSelector: ~
   tolerations: ~
 
@@ -309,6 +314,7 @@ routeEmitter:
     tag: ""
     imagePullPolicy: IfNotPresent
   resources: ~
+  topologySpreadConstraints: ~
   nodeSelector:
     cloudfoundry.org/cell: "true"
   tolerations:
@@ -425,6 +431,7 @@ rep:
         memory: 32Mi
       limits:
         cpu: 100m
+  topologySpreadConstraints: ~
   nodeSelector:
     cloudfoundry.org/cell: "true"
   tolerations:

@@ -89,6 +89,10 @@ spec:
             {{- toYaml .Values.gorouter.resources | nindent 12 }}
           {{- end }}
         {{- include "routing.udpForwarder" (dict "root" $ "port" .Values.gorouter.metron.port) | nindent 8 }}
+      {{- if .Values.gorouter.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.gorouter.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.gorouter.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.gorouter.nodeSelector | nindent 8 }}

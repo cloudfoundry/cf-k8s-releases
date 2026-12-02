@@ -52,6 +52,7 @@ logCacheApi:
       format:
         timestamp: deprecated
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
   resources: ~
 
@@ -120,5 +121,6 @@ logCacheBackend:
       format:
         timestamp: deprecated
   nodeSelector: ~
+  topologySpreadConstraints: ~
   tolerations: ~
   resources: ~

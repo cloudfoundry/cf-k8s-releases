@@ -229,6 +229,10 @@ spec:
               mountPath: /etc/route-registrar-template
             - name: tmp
               mountPath: /tmp
+      {{- if .Values.trafficcontroller.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml .Values.trafficcontroller.topologySpreadConstraints | nindent 8 }}
+      {{- end }}
       {{- if .Values.trafficcontroller.nodeSelector }}
       nodeSelector:
         {{- toYaml .Values.trafficcontroller.nodeSelector | nindent 8 }}
