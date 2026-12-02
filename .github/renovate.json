@@ -39,7 +39,7 @@
       ],
       "matchPackageNames": [
         "cloudfoundry/*",
-        "pivotal/*"
+        "Broadcom/*"
       ],
       "versioning": "semver"
     },
@@ -50,7 +50,7 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchPackageNames": [
         "cloudfoundry/*",
-        "pivotal/*"
+        "Broadcom/*"
       ],
       "automerge": true
     }

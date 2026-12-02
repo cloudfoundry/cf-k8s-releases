@@ -126,7 +126,7 @@ Helm/Docker managers (`helm-values` is disabled).
   won't bump.
 - Markers are honored in `helm/Chart.yaml`, `helm/values.yaml`, `docker-bake.hcl`, the
   workflow files, and `.github/actions/init`.
-- `cloudfoundry/*` and `pivotal/*` minor/patch bumps **automerge** (concurrency and hourly
+- `cloudfoundry/*` and `Broadcom/*` minor/patch bumps **automerge** (concurrency and hourly
   PR limits are unlimited), so a bump can land on `main` and fire a release unattended.
 - In `Chart.yaml`, `appVersion` tracks the upstream release (and becomes the default image
   tag); `version` is the chart's own version (the Helm OCI tag). The two need not be equal.

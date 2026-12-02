@@ -48,7 +48,7 @@ data:
         "metadata": {
           "displayName": "NFS V3 / V4 Volume Broker",
           "longDescription": "Broker for existing NFSv3 and v4 volumes",
-          "providerDisplayName": "Dell / Pivotal",
+          "providerDisplayName": "Dell / Broadcom",
           "documentationUrl": "https://docs.cloudfoundry.org/devguide/services/using-vol-services.html"
         }
       }
