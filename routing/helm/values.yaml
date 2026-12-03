@@ -292,7 +292,7 @@ tcpRouter:
     image:
       repository: haproxy
       # renovate: dataSource=docker depName=haproxy
-      tag: 3.3.3-alpine
+      tag: 3.5.0-alpine
       imagePullPolicy: IfNotPresent
     resources: ~
   nodeSelector: ~
