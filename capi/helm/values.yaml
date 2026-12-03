@@ -97,7 +97,6 @@ cloudController:
     promMetricsServerTlsPort: 9025
     promMetricsServerEnabled: false
     internalServiceHostname: cloud-controller.{{ .Release.Namespace }}.svc.cluster.local
-    temporary_disable_non_tls_endpoints: false
     requestTimeoutInSeconds: 900
     serverKeepaliveTimeout: 100
     nginxUpstreamKeepaliveTimeout: 15
