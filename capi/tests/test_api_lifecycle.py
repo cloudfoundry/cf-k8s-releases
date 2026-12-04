@@ -143,6 +143,58 @@ class ApiLifecycleTest(unittest.TestCase):
         documents = self.render("cloudController.enabled=false")
         self.assertFalse(any(d and d.get("metadata", {}).get("name") == "cloud-controller" for d in documents))
 
+    def test_storage_cli_logging_level(self):
+        for level in [None, "null", "off", "fatal", "error", "warn", "info", "debug", "debug1", "debug2", "all"]:
+            with self.subTest(level=level):
+                settings = ["cloudController.config.loggingLevel=error"]
+                if level is not None:
+                    settings.append(f"cloudController.config.storageCliLoggingLevel={level}")
+                documents = self.render(*settings)
+                source = self.resource(documents, "Secret", "cloud-controller-config")["stringData"]["config.yaml"]
+                converted = subprocess.run(
+                    ["yq", "-o=json", "."], input=source,
+                    capture_output=True, text=True, check=True,
+                )
+                config = json.loads(converted.stdout)
+                self.assertEqual(config["logging"]["level"], "error")
+                if level in (None, "null"):
+                    self.assertNotIn("storage_cli_logging_level", config)
+                else:
+                    self.assertEqual(config["storage_cli_logging_level"], level)
+                    self.assertIn(f'storage_cli_logging_level: "{level}"', source)
+
+    def test_invalid_storage_cli_logging_level(self):
+        for level in ["verbose", "", "true", "42"]:
+            with self.subTest(level=level):
+                error = self.render(
+                    f"cloudController.config.storageCliLoggingLevel={level}", succeeds=False,
+                )
+                self.assertIn("storageCliLoggingLevel", error)
+
+    def test_local_worker_metric_indexes_preserve_job_names(self):
+        for count in [0, 2, 3]:
+            with self.subTest(workers=count):
+                documents = self.render(f"cloudController.config.jobs.local.numberOfWorkers={count}")
+                pod = self.resource(documents, "StatefulSet", "cloud-controller")["spec"]["template"]["spec"]
+                workers = [c for c in pod["initContainers"] if c["name"].startswith("local-worker-")]
+                self.assertEqual(len(workers), count)
+                self.assertEqual(next(v for v in pod["volumes"] if v["name"] == "tmpdir")["emptyDir"], {})
+                for index, worker in enumerate(workers, start=1):
+                    environment = {item["name"]: item for item in worker["env"]}
+                    self.assertEqual(environment["INDEX"], {"name": "INDEX", "value": str(index)})
+                    self.assertEqual(
+                        environment["POD_INDEX"]["valueFrom"]["fieldRef"]["fieldPath"],
+                        "metadata.labels['apps.kubernetes.io/pod-index']",
+                    )
+                    for pod_index in [0, 7]:
+                        task = worker["command"][-1].replace("$(POD_INDEX)", str(pod_index))
+                        task = task.replace("$(INDEX)", environment["INDEX"]["value"])
+                        self.assertEqual(task, f"jobs:local[cc_api_worker.api.{pod_index}.{index}]")
+                    self.assertIn({"name": "tmpdir", "mountPath": "/tmp"}, worker["volumeMounts"])
+                api = next(c for c in pod["initContainers"] if c["name"] == "cloud-controller")
+                self.assertNotIn("INDEX", [item["name"] for item in api["env"]])
+                self.assertIn({"name": "tmpdir", "mountPath": "/tmp"}, api["volumeMounts"])
+
 
 if __name__ == "__main__":
     unittest.main()
