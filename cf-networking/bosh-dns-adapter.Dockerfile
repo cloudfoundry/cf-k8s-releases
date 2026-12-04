@@ -5,7 +5,10 @@ ARG TARGETOS TARGETARCH
 COPY --from=src . /networking-release/src
 WORKDIR /networking-release/src/code.cloudfoundry.org
 
-RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o /usr/local/bin/bosh-dns-adapter code.cloudfoundry.org/bosh-dns-adapter
+# Support both the pinned release and newer releases with commands under cmd/.
+RUN package=code.cloudfoundry.org/bosh-dns-adapter; \
+    if [ -d bosh-dns-adapter/cmd/bosh-dns-adapter ]; then package=$package/cmd/bosh-dns-adapter; fi; \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -o /usr/local/bin/bosh-dns-adapter "$package"
 
 FROM gcr.io/distroless/static:latest
 
