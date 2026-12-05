@@ -1,8 +1,8 @@
 name: credhub
 # renovate: dataSource=github-releases depName=Broadcom/credhub-release
-version: 2.16.2
+version: 2.17.0
 description: Helm chart for CredHub components
 type: application
 apiVersion: v2
 # renovate: dataSource=github-releases depName=Broadcom/credhub-release
-appVersion: 2.16.2
+appVersion: 2.17.0
