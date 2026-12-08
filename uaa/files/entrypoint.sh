@@ -8,7 +8,7 @@ BOOT_RUN_LOCATION=${BOOT_RUN_LOCATION:-/boot}
 UAA_CONFIG_FILE=${UAA_CONFIG_FILE:-/uaa.yml}
 
 JAVA_OPTS="-Djava.security.egd=file:/dev/./urandom"
-JAVA_OPTS="$JAVA_OPTS -Dnetworkaddress.cache.ttl=0"
+JAVA_OPTS="$JAVA_OPTS -Dsun.net.inetaddr.ttl=0"
 JAVA_OPTS="$JAVA_OPTS -Dlog4j.configurationFile=$LOGGING_CONFIG -Dlogging.config=$LOGGING_CONFIG"
 JAVA_OPTS="$JAVA_OPTS -Dlog4j2.formatMsgNoLookups=true"
 JAVA_OPTS="$JAVA_OPTS -Djava.io.tmpdir=/tmp"
