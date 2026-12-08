@@ -4,12 +4,12 @@ variable "REGISTRY_PREFIX" {
 
 variable "BUILDPACK_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/python-buildpack
-  default = "1.9.9"
+  default = "1.9.10"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/python-buildpack
-  default = "1.9.9"
+  default = "1.9.10"
 }
 
 group "default" {
