@@ -61,7 +61,7 @@ routeRegistrar:
   image:
     repository: ghcr.io/cloudfoundry/k8s/route-registrar
     # renovate: dataSource=github-releases depName=cloudfoundry/routing-release
-    tag: "0.402.0"
+    tag: "0.403.0"
     imagePullPolicy: IfNotPresent
   nats:
     address: nats.{{ .Release.Namespace }}.svc.cluster.local:4222
