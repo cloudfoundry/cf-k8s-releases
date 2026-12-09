@@ -4,12 +4,12 @@ variable "REGISTRY_PREFIX" {
 
 variable "LOG_CACHE_RELEASE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/log-cache-release
-  default = "3.2.18"
+  default = "3.2.19"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/log-cache-release
-  default = "3.2.18"
+  default = "3.2.19"
 }
 
 group "default" {
