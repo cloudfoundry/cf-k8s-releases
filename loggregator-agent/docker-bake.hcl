@@ -4,12 +4,12 @@ variable "REGISTRY_PREFIX" {
 
 variable "LOGGREGATOR_AGENT_RELEASE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/loggregator-agent-release
-  default = "8.3.32"
+  default = "8.3.33"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/loggregator-agent-release
-  default = "8.3.32"
+  default = "8.3.33"
 }
 
 group "default" {
