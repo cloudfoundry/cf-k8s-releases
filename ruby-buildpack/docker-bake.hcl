@@ -4,12 +4,12 @@ variable "REGISTRY_PREFIX" {
 
 variable "BUILDPACK_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/ruby-buildpack
-  default = "1.11.5"
+  default = "1.11.6"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/ruby-buildpack
-  default = "1.11.5"
+  default = "1.11.6"
 }
 
 group "default" {
