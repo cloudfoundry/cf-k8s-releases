@@ -8,12 +8,12 @@ group "default" {
 
 variable "CF_NETWORKING_RELEASE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/cf-networking-release
-  default = "3.133.0"
+  default = "3.134.0"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/cf-networking-release
-  default = "3.133.0"
+  default = "3.134.0"
 }
 
 target "cf-networking" {
