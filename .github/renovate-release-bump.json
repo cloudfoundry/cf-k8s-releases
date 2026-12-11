@@ -57,7 +57,8 @@
         "cloudfoundry/loggregator-agent-release",
         "cloudfoundry/nfs-volume-release",
         "cloudfoundry/routing-release",
-        "cloudfoundry/uaa-release"
+        "cloudfoundry/uaa-release",
+        "open-telemetry/opentelemetry-collector-releases"
       ],
       "enabled": true,
       "versioning": "semver"
