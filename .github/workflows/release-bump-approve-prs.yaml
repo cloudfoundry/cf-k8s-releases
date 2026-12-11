@@ -52,6 +52,8 @@ jobs:
                 // Ignore older attempts of the same workflow for this commit.
                 const latest = new Map();
                 for (const run of runs) {
+                  console.log(`Processing run ${run.id} for PR #${number}`);
+                  console.log(`Run details: ${JSON.stringify(run)}`);
                   if (run.head_sha !== sha || run.head_branch !== pr.head.ref) continue;
                   if (run.pull_requests.length && !run.pull_requests.some(p => p.number === number)) continue;
                   if (!/^\.github\/workflows\/.+-verify\.yaml(?:@.*)?$/.test(run.path)) continue;
@@ -60,10 +62,12 @@ jobs:
                   }
                 }
                 for (const run of latest.values()) {
+                  console.log(`Latest run for workflow ${run.workflow_id}: ${JSON.stringify(run)}`);
                   if (['action_required', 'waiting'].includes(run.status) ||
                       run.conclusion === 'action_required') {
                     await github.rest.actions.approveWorkflowRun({ ...repo, run_id: run.id });
                     core.summary.addRaw('PR #' + number + ': approved verification run ' + run.id + '.', true);
+                    console.log(`Approved run ${run.id} for PR #${number}`);
                   }
                 }
 
