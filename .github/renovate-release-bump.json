@@ -8,6 +8,7 @@
     "custom.regex"
   ],
   "branchPrefix": "release-bump/",
+  "branchPrefixOld": "release-bump/",
   "dependencyDashboard": {
     "enabled": false
   },
