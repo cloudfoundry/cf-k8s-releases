@@ -1,0 +1,66 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabled": true,
+  "platform": "github",
+  "onboarding": false,
+  "requireConfig": "ignored",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "branchPrefix": "release-bump/",
+  "dependencyDashboard": {
+    "enabled": false
+  },
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "automerge": true,
+  "platformAutomerge": true,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "addLabels": [
+    "release-bump"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/helm/Chart.yaml$/",
+        "/helm/values.yaml$/",
+        "/docker-bake.hcl$/",
+        "/^\\.github/workflows/.+\\.yaml$/",
+        "/^\\.github/actions/init/action\\.yaml$/"
+      ],
+      "matchStrings": [
+        "# renovate: dataSource=(?<datasource>.*?) depName=(?<depName>.*?)( packageName=(?<packageName>.*?))?\\s+\\S+?(: | = )\"?(?<currentValue>[\\d\\w\\.-]+)\"?"
+      ],
+      "extractVersionTemplate": "^v?(?<version>.*)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchPackageNames": [
+        "*"
+      ],
+      "enabled": false
+    },
+    {
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "matchPackageNames": [
+        "cloudfoundry/capi-release",
+        "cloudfoundry/cf-networking-release",
+        "Broadcom/credhub-release",
+        "cloudfoundry/diego-release",
+        "cloudfoundry/log-cache-release",
+        "cloudfoundry/loggregator-release",
+        "cloudfoundry/loggregator-agent-release",
+        "cloudfoundry/nfs-volume-release",
+        "cloudfoundry/routing-release",
+        "cloudfoundry/uaa-release"
+      ],
+      "enabled": true,
+      "versioning": "semver"
+    }
+  ]
+}

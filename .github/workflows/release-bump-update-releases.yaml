@@ -1,0 +1,33 @@
+name: Release bump - update releases
+
+on:
+  schedule:
+    - cron: '5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: release-bump-update-releases
+  cancel-in-progress: false
+
+jobs:
+  update-releases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Update releases with Renovate
+        uses: renovatebot/github-action@v48.0.2
+        with:
+          configurationFile: .github/renovate-release-bump.json
+          token: ${{ github.token }}
+          # renovate: dataSource=docker depName=ghcr.io/renovatebot/renovate
+          renovate-version: "45.29.1"
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
