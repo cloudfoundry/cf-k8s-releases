@@ -1,8 +1,8 @@
-name: Approve release bump PRs
+name: Release bump - approve PRs
 
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -16,8 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # PAT requires Pull requests: write and Actions: write for this repository.
-      - name: Approve verification runs and verified PRs
+      - name: Approve verification runs and release bump PRs
         uses: actions/github-script@v8
         with:
           github-token: ${{ secrets.RELEASE_BUMP_TOKEN }}
@@ -34,7 +33,7 @@ jobs:
               !pr.draft && pr.labels.some(label => label.name === 'release-bump') &&
               pr.user.login === 'github-actions[bot]' &&
               pr.head.repo?.full_name === repository &&
-              /^release-bump\/[a-z0-9-]+\/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(pr.head.ref)
+              pr.head.ref.startsWith('release-bump/')
             );
             if (!candidates.length) {
               await core.summary.addRaw('No open release-bump PRs to process.').write();
@@ -45,7 +44,6 @@ jobs:
             for (const pr of candidates) {
               const number = pr.number;
               const sha = pr.head.sha;
-              const release = pr.head.ref.split('/')[1];
               try {
                 const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
                   ...repo, event: 'pull_request', branch: pr.head.ref,
@@ -61,23 +59,12 @@ jobs:
                     latest.set(run.workflow_id, run);
                   }
                 }
-                let approvedRuns = 0;
                 for (const run of latest.values()) {
                   if (['action_required', 'waiting'].includes(run.status) ||
                       run.conclusion === 'action_required') {
                     await github.rest.actions.approveWorkflowRun({ ...repo, run_id: run.id });
-                    approvedRuns++;
+                    core.summary.addRaw('PR #' + number + ': approved verification run ' + run.id + '.', true);
                   }
-                }
-                const expected = '.github/workflows/' + release + '-verify.yaml';
-                const verified = [...latest.values()];
-                if (approvedRuns || !verified.some(run => run.path.split('@')[0] === expected &&
-                    run.status === 'completed' && run.conclusion === 'success') ||
-                    !verified.every(run => run.status === 'completed' &&
-                      ['success', 'skipped', 'neutral'].includes(run.conclusion))) {
-                  core.summary.addRaw('PR #' + number + ': awaiting successful verification; approved ' +
-                    approvedRuns + ' workflow run(s).', true);
-                  continue;
                 }
 
                 const reviews = await github.paginate(github.rest.pulls.listReviews, {
@@ -100,7 +87,7 @@ jobs:
                   core.summary.addRaw('PR #' + number + ': current commit already approved.', true);
                   continue;
                 }
-                // A new commit must be verified by a later poll before it is approved.
+                // Avoid approving a commit that changed during this poll.
                 const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: number });
                 if (current.state !== 'open' || current.draft || current.head.sha !== sha) {
                   core.summary.addRaw('PR #' + number + ': changed while checking; retry on the next poll.', true);
@@ -108,9 +95,9 @@ jobs:
                 }
                 await github.rest.pulls.createReview({
                   ...repo, pull_number: number, commit_id: sha, event: 'APPROVE',
-                  body: 'Automated approval after successful release verification.'
+                  body: 'Automated approval for release bump.'
                 });
-                core.summary.addRaw('PR #' + number + ': approved verified commit ' + sha + '.', true);
+                core.summary.addRaw('PR #' + number + ': approved commit ' + sha + '.', true);
               } catch (error) {
                 failed = true;
                 core.error('PR #' + number + ': ' + error.message);

@@ -1,4 +1,4 @@
-name: Create release bump PR
+name: Release bump - create PR
 run-name: Bump ${{ inputs.release-name }} to ${{ inputs.release-version }}
 
 on:
