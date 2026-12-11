@@ -1,0 +1,82 @@
+name: Create release bump PR
+run-name: Bump ${{ inputs.release-name }} to ${{ inputs.release-version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      release-name:
+        description: Release to update
+        required: true
+        type: choice
+        options:
+          - capi
+          - cf-networking
+          - credhub
+          - diego
+          - log-cache
+          - loggregator
+          - loggregator-agent
+          - nfs-volume
+          - routing
+          - uaa
+      release-version:
+        description: Upstream release version, e.g. 2.155.0
+        required: true
+        type: string
+
+concurrency:
+  group: release-bump-${{ inputs.release-name }}
+  cancel-in-progress: false
+
+jobs:
+  create-release-bump-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          token: ${{ env.GH_TOKEN }}
+      - name: Test release updater
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+      - name: Prepare release bump
+        id: bump
+        env:
+          RELEASE_NAME: ${{ inputs.release-name }}
+          RELEASE_VERSION: ${{ inputs.release-version }}
+        run: python3 .github/scripts/prepare_release_bump.py
+      - name: Create or update pull request
+        if: steps.bump.outputs.changed == 'true'
+        id: pr
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ env.GH_TOKEN }}
+          base: main
+          branch: ${{ steps.bump.outputs.branch }}
+          title: ${{ steps.bump.outputs.title }}
+          commit-message: ${{ steps.bump.outputs.title }}
+          body-path: ${{ steps.bump.outputs.body-path }}
+          add-paths: ${{ steps.bump.outputs.paths }}
+          labels: release-bump
+      - name: Enable auto-merge
+        if: steps.pr.outputs.pull-request-number && steps.pr.outputs.pull-request-operation != 'closed'
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+        run: |
+          pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json id,autoMergeRequest)
+          if [ "$(jq -r '.autoMergeRequest' <<< "$pr")" = null ]; then
+            gh api graphql \
+              -f id="$(jq -r '.id' <<< "$pr")" \
+              -f query='mutation($id: ID!) {
+                enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: SQUASH}) {
+                  pullRequest { url autoMergeRequest { enabledAt } }
+                }
+              }'
+          fi
+          printf 'Auto-merge enabled: %s\n' "$PR_URL" >> "$GITHUB_STEP_SUMMARY"
