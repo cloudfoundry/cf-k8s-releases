@@ -4,12 +4,12 @@ variable "REGISTRY_PREFIX" {
 
 variable "BUILDPACK_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/dotnet-core-buildpack
-  default = "2.4.56"
+  default = "2.4.57"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=cloudfoundry/dotnet-core-buildpack
-  default = "2.4.56"
+  default = "2.4.57"
 }
 
 group "default" {
