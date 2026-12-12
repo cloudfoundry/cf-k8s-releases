@@ -226,6 +226,9 @@ storage_cli_config_file_resource_pool: /etc/cloud-controller/storage_cli_config_
 {{- if $c.storageCliOptionalFlags }}
 storage_cli_optional_flags: {{ $c.storageCliOptionalFlags }}
 {{- end }}
+{{- if $c.storageCliLoggingLevel }}
+storage_cli_logging_level: {{ $c.storageCliLoggingLevel | quote }}
+{{- end }}
 resource_pool:
   blobstore_type: {{ $c.resourcePool.blobstoreType }}
   minimum_size: {{ $c.resourcePool.minimumSize | int64 }}
