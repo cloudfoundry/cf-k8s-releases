@@ -10,10 +10,11 @@ default Cloud Controller image does.
 The API Pod starts its configuration initializer, then Valkey, local workers,
 and Cloud Controller as native sidecars (initContainers with restartPolicy:
 Always). Valkey must answer a ping before workers start; Cloud Controller must
-answer /healthz over its Unix socket before nginx and the route registrar start
-as ordinary containers.
+answer /healthz over its Unix socket before nginx starts as an ordinary container. The chart declares a
+RouteRegistration for the API; the route registration controller watches ready
+Service backends and publishes them to Gorouter through NATS.
 
-On Pod termination, Kubernetes waits for nginx and the route registrar to exit,
+On Pod termination, Kubernetes waits for nginx to exit,
 then stops Cloud Controller, local workers in reverse order, and finally Valkey.
 This keeps the API available while nginx drains requests and keeps local workers
 available until the API can no longer enqueue work.

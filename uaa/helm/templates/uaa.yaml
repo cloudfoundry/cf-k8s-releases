@@ -21,7 +21,6 @@ spec:
     metadata:
       annotations:
         checksum/config: {{ include (print $.Template.BasePath "/config.yaml") . | sha256sum }}
-        checksum/uaa-route-registrar-config: {{ include (print $.Template.BasePath "/uaa-route-registrar-config.yaml") . | sha256sum }}
         {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.podAnnotations | default dict) }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -85,26 +84,6 @@ spec:
             {{- end }}
             - name: tmp
               mountPath: /tmp
-        - name: route-registrar
-          image: {{ .Values.routeRegistrar.image.repository }}:{{ .Values.routeRegistrar.image.tag }}
-          imagePullPolicy: {{ .Values.routeRegistrar.image.imagePullPolicy }}
-          env:
-          - name: POD_IP
-            valueFrom:
-              fieldRef:
-                fieldPath: status.podIP
-          {{- if .Values.routeRegistrar.resources }}
-          resources:
-            {{- toYaml .Values.routeRegistrar.resources | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: route-registrar
-              mountPath: /etc/ssl/certs/route-registrar
-              readOnly: true
-            - name: etc-route-registrar
-              mountPath: /etc/route-registrar-template
-            - name: tmp
-              mountPath: /tmp
       {{- if .Values.topologySpreadConstraints }}
       topologySpreadConstraints:
         {{- toYaml .Values.topologySpreadConstraints | nindent 8 }}
@@ -127,17 +106,11 @@ spec:
         - name: server-tls
           secret:
             secretName: {{ required "certificateSecrets.serverTLS is required" .Values.certificateSecrets.serverTLS }}
-        - name: route-registrar
-          secret:
-            secretName: {{ required "routeRegistrar.certificateSecret is required" .Values.routeRegistrar.certificateSecret }}
         {{- if include "uaa.needsPostgresCa" . }}
         - name: postgres-ca
           secret:
             secretName: {{ required "uaadb.caCertificateSecret is required for the verify TLS modes" .Values.uaadb.caCertificateSecret }}
         {{- end }}
-        - name: etc-route-registrar
-          configMap:
-            name: uaa-route-registrar-config
         - name: tmp
           emptyDir: {}
 ---

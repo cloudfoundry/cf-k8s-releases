@@ -27,7 +27,6 @@ spec:
         {{- end }}
       annotations:
         checksum/routing-api-config: {{ include (print $.Template.BasePath "/routing-api-config.yaml") . | sha256sum }}
-        checksum/routing-api-route-registrar-config: {{ include (print $.Template.BasePath "/routing-api-route-registrar-config.yaml") . | sha256sum }}
         {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.routingAPI.podAnnotations | default dict) }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -97,30 +96,6 @@ spec:
             {{- end }}
             - name: tmpdir
               mountPath: /tmp
-        - name: route-registrar
-          image: {{ .Values.routeRegistrar.image.repository }}:{{ default .Chart.AppVersion .Values.routeRegistrar.image.tag }}
-          imagePullPolicy: {{ .Values.routeRegistrar.image.imagePullPolicy }}
-          args:
-            - -timeFormat=rfc3339
-            - -logLevel={{ .Values.routeRegistrar.loggingLevel }}
-          env:
-          - name: POD_IP
-            valueFrom:
-              fieldRef:
-                fieldPath: status.podIP
-          {{- if .Values.routeRegistrar.resources }}
-          resources:
-            {{- toYaml .Values.routeRegistrar.resources | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: route-registrar
-              mountPath: /etc/ssl/certs/route-registrar
-              readOnly: true
-            - name: etc-route-registrar
-              mountPath: /etc/route-registrar-template
-              readOnly: true
-            - name: tmpdir
-              mountPath: /tmp
         {{- include "routing.udpForwarder" (dict "root" $ "port" .Values.routingAPI.metron.port) | nindent 8 }}
       {{- if .Values.routingAPI.nodeSelector }}
       nodeSelector:
@@ -134,9 +109,6 @@ spec:
         - name: udp-forwarder
           secret:
             secretName: {{ required "udpForwarder.certificateSecret is required" .Values.udpForwarder.certificateSecret }}
-        - name: route-registrar
-          secret:
-            secretName: {{ required "routeRegistrar.certificateSecret is required" .Values.routeRegistrar.certificateSecret }}
         - name: routing-api-server
           secret:
             secretName: {{ required "routingAPI.certificateSecrets.mtlsServer is required" .Values.routingAPI.certificateSecrets.mtlsServer }}
@@ -159,9 +131,6 @@ spec:
         - name: routing-api-config
           secret:
             secretName: routing-api-config
-        - name: etc-route-registrar
-          secret:
-            secretName: routing-api-route-registrar-config
         - name: tmpdir
           emptyDir: {}
 ---

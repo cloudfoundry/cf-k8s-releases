@@ -42,7 +42,6 @@ jobs:
           yq -e -i '.gorouter.image.repository = "gorouter"' helm/values.yaml
           yq -e -i '.routingAPI.image.repository = "routing-api"' helm/values.yaml
           yq -e -i '.tcpRouter.image.repository = "cf-tcp-router"' helm/values.yaml
-          yq -e -i '.routeRegistrar.image.repository = "route-registrar"' helm/values.yaml
           yq -e -i '.udpForwarder.image.repository = "udp-forwarder"' helm/values.yaml
           yq -e -i '.udpForwarder.image.tag = "latest"' helm/values.yaml
 

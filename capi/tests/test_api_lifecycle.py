@@ -31,7 +31,6 @@ VALUES = {
     "ccUploader": {
         "certificateSecrets": {"ccClient": "test-placeholder", "server": "test-placeholder"}
     },
-    "routeRegistrar": {"certificateSecret": "test-placeholder"},
     "ccdb": {"password": "test-placeholder"},
     "oauthClientsSecret": "test-placeholder",
 }

@@ -829,48 +829,6 @@
         }
       ]
     },
-    "routeRegistrar": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "certificateSecret": {
-          "type": "string"
-        },
-        "loggingLevel": {
-          "type": "string"
-        },
-        "nats": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "address": {
-              "type": "string"
-            }
-          }
-        },
-        "image": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "repository": {
-              "type": "string"
-            },
-            "tag": {
-              "type": "string"
-            },
-            "imagePullPolicy": {
-              "type": "string"
-            }
-          }
-        },
-        "resources": {
-          "type": [
-            "object",
-            "null"
-          ]
-        }
-      }
-    },
     "routingAPI": {
       "additionalProperties": false,
       "properties": {

@@ -30,20 +30,14 @@ jobs:
         if: steps.check.outputs.should_run == 'true'
         working-directory: uaa
         run: docker buildx bake --load
-      - name: Build route-registrar image
-        if: steps.check.outputs.should_run == 'true'
-        working-directory: routing
-        run: docker buildx bake route-registrar --load
       - name: Use images
         id: imgs
         if: steps.check.outputs.should_run == 'true'
         working-directory: uaa
         run: |
           yq -e -i '.image.repository = "uaa"' helm/values.yaml
-          yq -e -i '.routeRegistrar.image.repository = "route-registrar"' helm/values.yaml
 
           yq -e -i '.image.tag = "latest"' helm/values.yaml
-          yq -e -i '.routeRegistrar.image.tag = "latest"' helm/values.yaml
 
           cat >> ${{ github.workspace }}/state-values.yaml <<EOF
           charts:
@@ -52,7 +46,6 @@ jobs:
           EOF
 
           list=$(docker buildx bake --print | jq -r '[.target[].tags[]] | join(",")')
-          list="$list,$(cd "$GITHUB_WORKSPACE/routing" && docker buildx bake route-registrar --print | jq -r '[.target[].tags[]] | join(",")')"
           echo "list=$list" >> "$GITHUB_OUTPUT"
       - uses: cloudfoundry/kind-deployment/.github/actions/setup-cf@main
         if: steps.check.outputs.should_run == 'true'

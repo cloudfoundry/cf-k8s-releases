@@ -298,14 +298,3 @@ tcpRouter:
   nodeSelector: ~
   tolerations: ~
   resources: ~
-
-routeRegistrar:
-  certificateSecret: ""
-  loggingLevel: info
-  nats:
-    address: nats.{{ .Release.Namespace }}.svc.cluster.local:4222
-  image:
-    repository: ghcr.io/cloudfoundry/k8s/route-registrar
-    tag: ""
-    imagePullPolicy: IfNotPresent
-  resources: ~

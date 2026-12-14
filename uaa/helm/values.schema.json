@@ -108,42 +108,6 @@
         }
       }
     },
-    "routeRegistrar": {
-      "additionalProperties": false,
-      "type": "object",
-      "properties": {
-        "certificateSecret": {
-          "type": "string"
-        },
-        "nats": {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "address": {
-              "type": "string"
-            }
-          }
-        },
-        "image": {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "imagePullPolicy": {
-              "type": "string"
-            },
-            "repository": {
-              "type": "string"
-            },
-            "tag": {
-              "type": "string"
-            }
-          }
-        },
-        "resources": {
-          "type": ["object", "null"]
-        }
-      }
-    },
     "uaadb": {
       "additionalProperties": false,
       "type": "object",

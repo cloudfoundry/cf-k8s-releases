@@ -57,7 +57,6 @@ spec:
       annotations:
         kubectl.kubernetes.io/default-container: cloud-controller
         checksum/cloud-controller-config: {{ include (print $.Template.BasePath "/cloud-controller-config.yaml") . | sha256sum }}
-        checksum/cloud-controller-route-registrar-config: {{ include (print $.Template.BasePath "/cloud-controller-route-registrar-config.yaml") . | sha256sum }}
         checksum/nginx-config: {{ include (print $.Template.BasePath "/nginx-config.yaml") . | sha256sum }}
         checksum/cc-shared: {{ include (print $.Template.BasePath "/cc-shared.yaml") . | sha256sum }}
         {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.cloudController.podAnnotations | default dict) }}
@@ -187,34 +186,17 @@ spec:
             - name: tmpdir
               mountPath: /tmp
       containers:
-        - name: route-registrar
-          image: {{ .Values.routeRegistrar.image.repository }}:{{ .Values.routeRegistrar.image.tag }}
-          imagePullPolicy: {{ .Values.routeRegistrar.image.imagePullPolicy }}
-          livenessProbe:
+        - name: nginx
+          image: {{ .Values.nginx.image.repository }}:{{ default .Chart.AppVersion .Values.nginx.image.tag }}
+          imagePullPolicy: {{ .Values.nginx.image.imagePullPolicy }}
+          readinessProbe:
             httpGet:
               path: /healthz
               port: {{ .Values.cloudController.config.publicTLS.port }}
               scheme: HTTPS
-          env:
-          - name: POD_IP
-            valueFrom:
-              fieldRef:
-                fieldPath: status.podIP
-          {{- if .Values.routeRegistrar.resources }}
-          resources:
-            {{- toYaml .Values.routeRegistrar.resources | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: route-registrar
-              mountPath: /etc/ssl/certs/route-registrar
-              readOnly: true
-            - name: etc-route-registrar
-              mountPath: /etc/route-registrar-template
-            - name: tmpdir
-              mountPath: /tmp
-        - name: nginx
-          image: {{ .Values.nginx.image.repository }}:{{ default .Chart.AppVersion .Values.nginx.image.tag }}
-          imagePullPolicy: {{ .Values.nginx.image.imagePullPolicy }}
+            periodSeconds: 3
+            timeoutSeconds: 3
+            failureThreshold: 1
           ports:
             - name: http
               containerPort: 80
@@ -287,15 +269,9 @@ spec:
           secret:
             secretName: {{ required "cloudController.certificateSecrets.promScraperTLS is required when promMetricsServerEnabled" .Values.cloudController.certificateSecrets.promScraperTLS }}
         {{- end }}
-        - name: route-registrar
-          secret:
-            secretName: {{ required "routeRegistrar.certificateSecret is required" .Values.routeRegistrar.certificateSecret }}
         - name: etc-cloud-controller
           secret:
             secretName: cloud-controller-config
-        - name: etc-route-registrar
-          configMap:
-            name: cloud-controller-route-registrar-config
         - name: nginx-config
           configMap:
             name: nginx-config
