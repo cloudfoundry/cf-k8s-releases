@@ -5,16 +5,18 @@
   "onboarding": false,
   "requireConfig": "ignored",
   "enabledManagers": [
-    "custom.regex"
+    "custom.regex",
+    "dockerfile",
+    "github-actions"
   ],
   "branchPrefix": "release-bump/",
   "branchPrefixOld": "release-bump/",
   "dependencyDashboard": {
-    "enabled": false
+    "enabled": true
   },
   "prConcurrentLimit": 0,
   "prHourlyLimit": 0,
-  "automerge": true,
+  "automerge": false,
   "platformAutomerge": true,
   "automergeType": "pr",
   "automergeStrategy": "squash",
@@ -37,32 +39,39 @@
       "extractVersionTemplate": "^v?(?<version>.*)$"
     }
   ],
+  "helm-values": {
+    "enabled": false
+  },
   "packageRules": [
     {
-      "matchPackageNames": [
-        "*"
+      "matchManagers": [
+        "dockerfile"
       ],
+      "matchUpdateTypes": ["major"],
       "enabled": false
     },
     {
-      "matchDatasources": [
-        "github-releases"
+      "matchManagers": [
+        "custom.regex"
       ],
       "matchPackageNames": [
-        "cloudfoundry/capi-release",
-        "cloudfoundry/cf-networking-release",
-        "Broadcom/credhub-release",
-        "cloudfoundry/diego-release",
-        "cloudfoundry/log-cache-release",
-        "cloudfoundry/loggregator-release",
-        "cloudfoundry/loggregator-agent-release",
-        "cloudfoundry/nfs-volume-release",
-        "cloudfoundry/routing-release",
-        "cloudfoundry/uaa-release",
+        "cloudfoundry/*",
+        "Broadcom/*",
         "open-telemetry/opentelemetry-collector-releases"
       ],
-      "enabled": true,
       "versioning": "semver"
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "cloudfoundry/*",
+        "Broadcom/*",
+        "open-telemetry/opentelemetry-collector-releases"
+      ],
+      "automerge": true
     }
   ]
 }
