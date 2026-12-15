@@ -15,6 +15,7 @@ metadata:
 spec:
   serviceRef:
     name: routing-api
+  registrationIntervalSeconds: 10
   routes:
     - name: routing-api
       uris:
@@ -22,5 +23,4 @@ spec:
       tlsPortName: https
       protocol: http1
       serverCertDomainSAN: {{ printf "api.%s" .Values.routingAPI.systemDomain | quote }}
-      registrationIntervalSeconds: 10
 {{- end }}

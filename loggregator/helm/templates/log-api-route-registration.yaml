@@ -15,6 +15,7 @@ metadata:
 spec:
   serviceRef:
     name: log-api
+  registrationIntervalSeconds: 10
   routes:
     - name: doppler
       uris:
@@ -22,12 +23,10 @@ spec:
       tlsPortName: traffic-tls
       protocol: http1
       serverCertDomainSAN: {{ printf "doppler.%s" .Values.systemDomain | quote }}
-      registrationIntervalSeconds: 10
     - name: rlp-gateway
       uris:
         - {{ printf "log-stream.%s" .Values.systemDomain | quote }}
       tlsPortName: rlp-gateway
       protocol: http1
       serverCertDomainSAN: {{ printf "log-stream.%s" .Values.systemDomain | quote }}
-      registrationIntervalSeconds: 10
 {{- end }}

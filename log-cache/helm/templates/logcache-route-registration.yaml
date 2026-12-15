@@ -14,6 +14,7 @@ metadata:
 spec:
   serviceRef:
     name: log-cache-api
+  registrationIntervalSeconds: 10
   routes:
     - name: log-cache-api
       uris:
@@ -21,6 +22,5 @@ spec:
       tlsPortName: https
       protocol: http1
       serverCertDomainSAN: {{ printf "log-cache.%s" .Values.logCacheBackend.systemDomain | quote }}
-      registrationIntervalSeconds: 10
       tags:
         component: LogCache

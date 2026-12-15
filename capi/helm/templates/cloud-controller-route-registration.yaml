@@ -15,6 +15,7 @@ metadata:
 spec:
   serviceRef:
     name: cloud-controller
+  registrationIntervalSeconds: 10
   routes:
     - name: api
       uris:
@@ -22,7 +23,6 @@ spec:
       tlsPortName: https-ext
       protocol: http1
       serverCertDomainSAN: {{ printf "%s.%s" .Values.cloudController.config.externalHost .Values.cloudController.config.systemDomain | quote }}
-      registrationIntervalSeconds: 10
       tags:
         component: CloudController
 {{- end }}

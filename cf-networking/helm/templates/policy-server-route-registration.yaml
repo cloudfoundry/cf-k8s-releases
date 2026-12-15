@@ -15,6 +15,7 @@ metadata:
 spec:
   serviceRef:
     name: policy-server
+  registrationIntervalSeconds: 20
   routes:
     - name: policy-server
       uris:
@@ -26,5 +27,4 @@ spec:
       portName: public-api
       {{- end }}
       protocol: http1
-      registrationIntervalSeconds: 20
 {{- end }}
