@@ -27,18 +27,18 @@ spec:
         {{- with mergeOverwrite (dict) (.Values.commonLabels | default dict) (.Values.logCacheApi.podLabels | default dict) }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
+      {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.logCacheApi.podAnnotations | default dict) }}
       annotations:
-        checksum/logcache-route-registrar-config: {{ include (print $.Template.BasePath "/logcache-route-registrar-config.yaml") . | sha256sum }}
-        {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.logCacheApi.podAnnotations | default dict) }}
         {{- toYaml . | nindent 8 }}
-        {{- end }}
+      {{- end }}
     spec:
       containers:
         - name: cf-auth-proxy
           image: {{ $proxy.image.repository }}:{{ default $.Chart.AppVersion $proxy.image.tag }}
           imagePullPolicy: {{ $proxy.image.imagePullPolicy }}
           ports:
-            - containerPort: {{ $proxy.proxyPort }}
+            - name: https
+              containerPort: {{ $proxy.proxyPort }}
           readinessProbe:
             tcpSocket:
               port: {{ $proxy.proxyPort }}
@@ -155,26 +155,6 @@ spec:
           resources:
             {{- toYaml $api.resources | nindent 12 }}
           {{- end }}
-        - name: route-registrar
-          image: {{ .Values.routeRegistrar.image.repository }}:{{ .Values.routeRegistrar.image.tag }}
-          imagePullPolicy: {{ .Values.routeRegistrar.image.imagePullPolicy }}
-          env:
-          - name: POD_IP
-            valueFrom:
-              fieldRef:
-                fieldPath: status.podIP
-          {{- if .Values.routeRegistrar.resources }}
-          resources:
-            {{- toYaml .Values.routeRegistrar.resources | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: route-registrar
-              mountPath: /etc/ssl/certs/route-registrar
-              readOnly: true
-            - name: etc-route-registrar
-              mountPath: /etc/route-registrar-template
-            - name: tmpdir
-              mountPath: /tmp
       {{- if $api.topologySpreadConstraints }}
       topologySpreadConstraints:
         {{- toYaml $api.topologySpreadConstraints | nindent 8 }}
@@ -209,11 +189,3 @@ spec:
       - name: metrics
         secret:
           secretName: {{ required "logCacheApi.certificateSecrets.metrics is required" $api.certificateSecrets.metrics }}
-      - name: route-registrar
-        secret:
-          secretName: {{ required "routeRegistrar.certificateSecret is required" .Values.routeRegistrar.certificateSecret }}
-      - name: etc-route-registrar
-        configMap:
-          name: logcache-route-registrar-config
-      - name: tmpdir
-        emptyDir: {}
