@@ -27,7 +27,6 @@ spec:
         {{- end }}
       annotations:
         checksum/policy-server-config: {{ include (print $.Template.BasePath "/policy-server-config.yaml") . | sha256sum }}
-        checksum/policy-server-route-registrar-config: {{ include (print $.Template.BasePath "/policy-server-route-registrar-config.yaml") . | sha256sum }}
         {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.policyServer.podAnnotations | default dict) }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -57,6 +56,17 @@ spec:
           image: {{ .Values.policyServer.image.repository }}:{{ default .Chart.AppVersion .Values.policyServer.image.tag }}
           imagePullPolicy: {{ .Values.policyServer.image.imagePullPolicy }}
           command: [ "/usr/local/bin/policy-server" ]
+          ports:
+            - name: public-api
+              containerPort: {{ .Values.policyServer.listenPort }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: public-api
+              scheme: {{ ternary "HTTPS" "HTTP" .Values.policyServer.enableTls }}
+            failureThreshold: 1
+            periodSeconds: 10
+            timeoutSeconds: 5
           args:
           - -config-file
           - /policy-server/policy-server.json
@@ -134,25 +144,6 @@ spec:
           resources:
             {{- toYaml .Values.policyServer.resources | nindent 12 }}
           {{- end }}
-        - name: route-registrar
-          image: {{ .Values.routeRegistrar.image.repository }}:{{ .Values.routeRegistrar.image.tag }}
-          imagePullPolicy: {{ .Values.routeRegistrar.image.imagePullPolicy }}
-          env:
-          - name: POD_IP
-            valueFrom:
-              fieldRef:
-                fieldPath: status.podIP
-          {{- if .Values.routeRegistrar.resources }}
-          resources:
-            {{- toYaml .Values.routeRegistrar.resources | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: route-registrar-nats
-              mountPath: /etc/ssl/certs/route-registrar-nats
-            - name: etc-route-registrar
-              mountPath: /etc/route-registrar-template
-            - name: tmpdir
-              mountPath: /tmp
         - name: udp-forwarder
           image: {{ .Values.udpForwarder.image.repository }}:{{ .Values.udpForwarder.image.tag }}
           imagePullPolicy: {{ .Values.udpForwarder.image.imagePullPolicy }}
@@ -219,15 +210,7 @@ spec:
           secret:
             secretName: {{ required "policyServer.certificateSecrets.databaseCA is required when policyServer.database.requireSSL is true" .Values.policyServer.certificateSecrets.databaseCA }}
         {{- end }}
-        - name: etc-route-registrar
-          configMap:
-            name: policy-server-route-registrar-config
-        - name: route-registrar-nats
-          secret:
-            secretName: {{ required "routeRegistrar.certificateSecret is required" .Values.routeRegistrar.certificateSecret }}
         - name: asg-syncer-config
-          emptyDir: {}
-        - name: tmpdir
           emptyDir: {}
         - name: udp-forwarder
           secret:
@@ -252,6 +235,10 @@ spec:
     name: https
     targetPort: {{ .Values.policyServer.internal.listenPort }}
     appProtocol: kubernetes.io/h2c
+  - port: {{ .Values.policyServer.listenPort }}
+    name: public-api
+    targetPort: public-api
+    protocol: TCP
   selector:
     app.kubernetes.io/name: policy-server
 {{- end }}
