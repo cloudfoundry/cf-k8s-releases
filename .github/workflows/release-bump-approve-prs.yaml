@@ -16,9 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Approve verification runs and release bump PRs
+      - name: Approve verification runs and configure release bump PR auto-merge
         uses: actions/github-script@v8
         with:
+          # Requires Actions, Contents and Pull requests write access.
           github-token: ${{ secrets.RELEASE_BUMP_TOKEN }}
           script: |
             if (!process.env.GH_TOKEN) {
@@ -82,26 +83,61 @@ jobs:
                   core.summary.addRaw('PR #' + number + ': changes requested; skipping PR approval.', true);
                   continue;
                 }
-                if ([...latestReviews.values()].some(review =>
-                  review.state === 'APPROVED' && review.commit_id === sha)) {
-                  core.summary.addRaw('PR #' + number + ': current commit already approved.', true);
-                  continue;
-                }
+                const alreadyApproved = [...latestReviews.values()].some(review =>
+                  review.state === 'APPROVED' && review.commit_id === sha);
                 // Avoid approving a commit that changed during this poll.
                 const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: number });
                 if (current.state !== 'open' || current.draft || current.head.sha !== sha) {
                   core.summary.addRaw('PR #' + number + ': changed while checking; retry on the next poll.', true);
                   continue;
                 }
-                await github.rest.pulls.createReview({
-                  ...repo, pull_number: number, commit_id: sha, event: 'APPROVE',
-                  body: 'Automated approval for release bump.'
-                });
-                core.summary.addRaw('PR #' + number + ': approved commit ' + sha + '.', true);
+                if (alreadyApproved) {
+                  core.summary.addRaw('PR #' + number + ': current commit already approved.', true);
+                } else {
+                  await github.rest.pulls.createReview({
+                    ...repo, pull_number: number, commit_id: sha, event: 'APPROVE',
+                    body: 'Automated approval for release bump.'
+                  });
+                  core.summary.addRaw('PR #' + number + ': approved commit ' + sha + '.', true);
+                }
+
+                // Renovate labels only the minor/patch updates eligible under its package rules.
+                if (!current.labels.some(label => label.name === 'release-bump-automerge')) {
+                  core.summary.addRaw('PR #' + number + ': not eligible for automatic merging.', true);
+                  continue;
+                }
+                const { data: approved } = await github.rest.pulls.get({ ...repo, pull_number: number });
+                if (approved.state !== 'open' || approved.draft || approved.head.sha !== sha) {
+                  core.summary.addRaw('PR #' + number + ': changed after approval; retry on the next poll.', true);
+                  continue;
+                }
+                if (approved.auto_merge) {
+                  core.summary.addRaw('PR #' + number + ': auto-merge already enabled.', true);
+                  continue;
+                }
+                // Use RELEASE_BUMP_TOKEN so the eventual merge triggers push release workflows.
+                // GitHub enforces the required reviews and checks before merging.
+                if (approved.mergeable_state === 'clean') {
+                  // GitHub cannot enable auto-merge when the PR is already ready to merge.
+                  const { data: result } = await github.rest.pulls.merge({
+                    ...repo, pull_number: number, sha, merge_method: 'squash'
+                  });
+                  if (!result.merged) throw new Error(result.message || 'PR could not be merged.');
+                  core.summary.addRaw('PR #' + number + ': squash merged with RELEASE_BUMP_TOKEN.', true);
+                  continue;
+                }
+                await github.graphql(`
+                  mutation($pullRequestId: ID!) {
+                    enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
+                      pullRequest { id }
+                    }
+                  }
+                `, { pullRequestId: approved.node_id });
+                core.summary.addRaw('PR #' + number + ': enabled squash auto-merge with RELEASE_BUMP_TOKEN.', true);
               } catch (error) {
                 failed = true;
                 core.error('PR #' + number + ': ' + error.message);
-                core.summary.addRaw('PR #' + number + ': approval failed; see the job log.', true);
+                core.summary.addRaw('PR #' + number + ': processing failed; see the job log.', true);
               }
             }
             await core.summary.write();
