@@ -1,5 +1,6 @@
 
-{{ if .Values.loggregator.enabled }}
+{{- if .Values.loggregator.enabled }}
+{{- $gatewayPort := include "loggregator.gatewayPort" . | int }}
 ---
 kind: Deployment
 apiVersion: apps/v1
@@ -26,16 +27,23 @@ spec:
         {{- with mergeOverwrite (dict) (.Values.commonLabels | default dict) (.Values.logApi.podLabels | default dict) }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
+      {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.logApi.podAnnotations | default dict) }}
       annotations:
-        checksum/log-api-route-registrar-config: {{ include (print $.Template.BasePath "/log-api-route-registrar-config.yaml") . | sha256sum }}
-        {{- with mergeOverwrite (dict) (.Values.commonAnnotations | default dict) (.Values.logApi.podAnnotations | default dict) }}
         {{- toYaml . | nindent 8 }}
-        {{- end }}
+      {{- end }}
     spec:
       containers:
         - name: reverse-log-proxy
           image: {{ .Values.reverseLogProxy.image.repository }}:{{ default .Chart.AppVersion .Values.reverseLogProxy.image.tag }}
           imagePullPolicy: {{ .Values.reverseLogProxy.image.imagePullPolicy }}
+          ports:
+            - name: rlp-grpc
+              containerPort: {{ .Values.reverseLogProxy.egress.port }}
+          readinessProbe:
+            tcpSocket:
+              port: rlp-grpc
+            failureThreshold: 1
+            periodSeconds: 10
           {{- if .Values.reverseLogProxy.resources }}
           resources:
             {{- toYaml .Values.reverseLogProxy.resources | nindent 12 }}
@@ -69,6 +77,14 @@ spec:
         - name: reverse-log-proxy-gateway
           image: {{ .Values.reverseLogProxyGateway.image.repository }}:{{ default .Chart.AppVersion .Values.reverseLogProxyGateway.image.tag }}
           imagePullPolicy: {{ .Values.reverseLogProxyGateway.image.imagePullPolicy }}
+          ports:
+            - name: rlp-gateway
+              containerPort: {{ $gatewayPort }}
+          readinessProbe:
+            tcpSocket:
+              port: rlp-gateway
+            failureThreshold: 1
+            periodSeconds: 10
           {{- if .Values.reverseLogProxyGateway.resources }}
           resources:
             {{- toYaml .Values.reverseLogProxyGateway.resources | nindent 12 }}
@@ -136,6 +152,14 @@ spec:
         - name: trafficcontroller
           image: {{ .Values.trafficcontroller.image.repository }}:{{ default .Chart.AppVersion .Values.trafficcontroller.image.tag }}
           imagePullPolicy: {{ .Values.trafficcontroller.image.imagePullPolicy }}
+          ports:
+            - name: traffic-tls
+              containerPort: {{ .Values.trafficcontroller.outgoingDropsondePort }}
+          readinessProbe:
+            tcpSocket:
+              port: traffic-tls
+            failureThreshold: 1
+            periodSeconds: 10
           {{- if .Values.trafficcontroller.resources }}
           resources:
             {{- toYaml .Values.trafficcontroller.resources | nindent 12 }}
@@ -210,25 +234,6 @@ spec:
             {{- end }}
             - name: tmp
               mountPath: /tmp
-        - name: route-registrar
-          image: {{ .Values.routeRegistrar.image.repository }}:{{ .Values.routeRegistrar.image.tag }}
-          imagePullPolicy: {{ .Values.routeRegistrar.image.imagePullPolicy }}
-          env:
-          - name: POD_IP
-            valueFrom:
-              fieldRef:
-                fieldPath: status.podIP
-          {{- if .Values.routeRegistrar.resources }}
-          resources:
-            {{- toYaml .Values.routeRegistrar.resources | nindent 12 }}
-          {{- end }}
-          volumeMounts:
-            - name: route-registrar
-              mountPath: /etc/ssl/certs/route-registrar
-            - name: etc-route-registrar
-              mountPath: /etc/route-registrar-template
-            - name: tmp
-              mountPath: /tmp
       {{- if .Values.trafficcontroller.topologySpreadConstraints }}
       topologySpreadConstraints:
         {{- toYaml .Values.trafficcontroller.topologySpreadConstraints | nindent 8 }}
@@ -276,12 +281,6 @@ spec:
           secret:
             secretName: {{ required "trafficcontroller.certificateSecrets.uaaCA is required" .Values.trafficcontroller.certificateSecrets.uaaCA }}
         {{- end }}
-        - name: route-registrar
-          secret:
-            secretName: {{ required "routeRegistrar.certificateSecret is required" .Values.routeRegistrar.certificateSecret }}
-        - name: etc-route-registrar
-          configMap:
-            name: log-api-route-registrar-config
 ---
 kind: Service
 apiVersion: v1
@@ -298,12 +297,12 @@ metadata:
     {{- end }}
 spec:
   ports:
-    - port: 8088
+    - port: {{ $gatewayPort }}
       name: rlp-gateway
-      targetPort: 8088
-    - port: 8081
-      name: trafficcontroller
-      targetPort: 8081
+      targetPort: rlp-gateway
+    - port: {{ .Values.trafficcontroller.outgoingDropsondePort }}
+      name: traffic-tls
+      targetPort: traffic-tls
   selector:
     app.kubernetes.io/name: log-api
 {{- end }}

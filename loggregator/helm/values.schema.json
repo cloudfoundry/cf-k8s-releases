@@ -523,42 +523,6 @@
         }
       },
       "type": "object"
-    },
-    "routeRegistrar": {
-      "additionalProperties": false,
-      "properties": {
-        "certificateSecret": {
-          "type": "string"
-        },
-        "nats": {
-          "additionalProperties": false,
-          "type": "object",
-          "properties": {
-            "address": {
-              "type": "string"
-            }
-          }
-        },
-        "image": {
-          "additionalProperties": false,
-          "properties": {
-            "imagePullPolicy": {
-              "type": "string"
-            },
-            "repository": {
-              "type": "string"
-            },
-            "tag": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        },
-        "resources": {
-          "type": ["object", "null"]
-        }
-      },
-      "type": "object"
     }
   },
   "type": "object"

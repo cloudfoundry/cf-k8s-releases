@@ -66,6 +66,8 @@ reverseLogProxyGateway:
     uaaCA: ""
     metrics: ""
   http:
+    # host:port listener; its port also configures the Service and readiness probe.
+    # Bind on all interfaces (for example :8088) so Pod IP traffic can reach it.
     address: ":8088"
   logsProvider:
     commonName: reverselogproxy
@@ -119,14 +121,3 @@ trafficcontroller:
   nodeSelector: ~
   topologySpreadConstraints: ~
   tolerations: ~
-
-routeRegistrar:
-  certificateSecret: ""
-  nats:
-    address: nats.{{ .Release.Namespace }}.svc.cluster.local:4222
-  image:
-    repository: ghcr.io/cloudfoundry/k8s/route-registrar
-    # renovate: dataSource=github-releases depName=cloudfoundry/routing-release
-    tag: "0.403.0"
-    imagePullPolicy: IfNotPresent
-  resources: ~
