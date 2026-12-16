@@ -9,138 +9,23 @@ concurrency:
   group: approve-release-bump-prs
   cancel-in-progress: false
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   approve-release-bump-prs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Approve verification runs and configure release bump PR auto-merge
         uses: actions/github-script@v8
         with:
-          # Requires Actions, Contents and Pull requests write access.
+          # Requires Checks read, plus Actions, Contents and Pull requests write access.
           github-token: ${{ secrets.RELEASE_BUMP_TOKEN }}
           script: |
-            if (!process.env.GH_TOKEN) {
-              throw new Error('Configure the RELEASE_BUMP_TOKEN repository secret.');
-            }
-            const repo = context.repo;
-            const repository = repo.owner + '/' + repo.repo;
-            const pulls = await github.paginate(github.rest.pulls.list, {
-              ...repo, state: 'open', base: 'main', per_page: 100
-            });
-            const candidates = pulls.filter(pr =>
-              !pr.draft && pr.labels.some(label => label.name === 'release-bump') &&
-              pr.user.login === 'github-actions[bot]' &&
-              pr.head.repo?.full_name === repository &&
-              pr.head.ref.startsWith('release-bump/')
-            );
-            if (!candidates.length) {
-              await core.summary.addRaw('No open release-bump PRs to process.').write();
-              return;
-            }
-
-            let failed = false;
-            for (const pr of candidates) {
-              const number = pr.number;
-              const sha = pr.head.sha;
-              try {
-                const runs = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
-                  ...repo, event: 'pull_request', branch: pr.head.ref,
-                  head_sha: sha, per_page: 100
-                });
-                // Ignore older attempts of the same workflow for this commit.
-                const latest = new Map();
-                for (const run of runs) {
-                  if (run.head_sha !== sha || run.head_branch !== pr.head.ref) continue;
-                  if (run.pull_requests.length && !run.pull_requests.some(p => p.number === number)) continue;
-                  if (!/^\.github\/workflows\/.+-verify\.yaml(?:@.*)?$/.test(run.path)) continue;
-                  if (!latest.has(run.workflow_id) || latest.get(run.workflow_id).id < run.id) {
-                    latest.set(run.workflow_id, run);
-                  }
-                }
-                for (const run of latest.values()) {
-                  if (['action_required', 'waiting'].includes(run.status) ||
-                      run.conclusion === 'action_required') {
-                    await github.rest.actions.approveWorkflowRun({ ...repo, run_id: run.id });
-                    core.summary.addRaw('PR #' + number + ': approved verification run ' + run.id + '.', true);
-                  }
-                }
-
-                const reviews = await github.paginate(github.rest.pulls.listReviews, {
-                  ...repo, pull_number: number, per_page: 100
-                });
-                const latestReviews = new Map();
-                for (const review of reviews) {
-                  if (['COMMENTED', 'PENDING'].includes(review.state)) continue;
-                  if (!latestReviews.has(review.user.login) ||
-                      latestReviews.get(review.user.login).id < review.id) {
-                    latestReviews.set(review.user.login, review);
-                  }
-                }
-                if ([...latestReviews.values()].some(review => review.state === 'CHANGES_REQUESTED')) {
-                  core.summary.addRaw('PR #' + number + ': changes requested; skipping PR approval.', true);
-                  continue;
-                }
-                const alreadyApproved = [...latestReviews.values()].some(review =>
-                  review.state === 'APPROVED' && review.commit_id === sha);
-                // Avoid approving a commit that changed during this poll.
-                const { data: current } = await github.rest.pulls.get({ ...repo, pull_number: number });
-                if (current.state !== 'open' || current.draft || current.head.sha !== sha) {
-                  core.summary.addRaw('PR #' + number + ': changed while checking; retry on the next poll.', true);
-                  continue;
-                }
-                if (alreadyApproved) {
-                  core.summary.addRaw('PR #' + number + ': current commit already approved.', true);
-                } else {
-                  await github.rest.pulls.createReview({
-                    ...repo, pull_number: number, commit_id: sha, event: 'APPROVE',
-                    body: 'Automated approval for release bump.'
-                  });
-                  core.summary.addRaw('PR #' + number + ': approved commit ' + sha + '.', true);
-                }
-
-                // Renovate labels only the minor/patch updates eligible under its package rules.
-                if (!current.labels.some(label => label.name === 'release-bump-automerge')) {
-                  core.summary.addRaw('PR #' + number + ': not eligible for automatic merging.', true);
-                  continue;
-                }
-                const { data: approved } = await github.rest.pulls.get({ ...repo, pull_number: number });
-                if (approved.state !== 'open' || approved.draft || approved.head.sha !== sha) {
-                  core.summary.addRaw('PR #' + number + ': changed after approval; retry on the next poll.', true);
-                  continue;
-                }
-                if (approved.auto_merge) {
-                  core.summary.addRaw('PR #' + number + ': auto-merge already enabled.', true);
-                  continue;
-                }
-                // Use RELEASE_BUMP_TOKEN so the eventual merge triggers push release workflows.
-                // GitHub enforces the required reviews and checks before merging.
-                if (approved.mergeable_state === 'clean') {
-                  // GitHub cannot enable auto-merge when the PR is already ready to merge.
-                  const { data: result } = await github.rest.pulls.merge({
-                    ...repo, pull_number: number, sha, merge_method: 'squash'
-                  });
-                  if (!result.merged) throw new Error(result.message || 'PR could not be merged.');
-                  core.summary.addRaw('PR #' + number + ': squash merged with RELEASE_BUMP_TOKEN.', true);
-                  continue;
-                }
-                await github.graphql(`
-                  mutation($pullRequestId: ID!) {
-                    enablePullRequestAutoMerge(input: {pullRequestId: $pullRequestId, mergeMethod: SQUASH}) {
-                      pullRequest { id }
-                    }
-                  }
-                `, { pullRequestId: approved.node_id });
-                core.summary.addRaw('PR #' + number + ': enabled squash auto-merge with RELEASE_BUMP_TOKEN.', true);
-              } catch (error) {
-                failed = true;
-                core.error('PR #' + number + ': ' + error.message);
-                core.summary.addRaw('PR #' + number + ': processing failed; see the job log.', true);
-              }
-            }
-            await core.summary.write();
-            if (failed) core.setFailed('One or more release-bump PRs could not be processed.');
+            await require('./.github/scripts/approve-release-bump-prs.cjs')({ github, context, core });
         env:
           GH_TOKEN: ${{ secrets.RELEASE_BUMP_TOKEN }}
