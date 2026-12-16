@@ -1,0 +1,28 @@
+name: Verify release bump automation
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/scripts/approve-release-bump-prs.cjs
+      - .github/tests/**
+      - .github/workflows/release-bump-approve-prs.yaml
+      - .github/workflows/release-bump-verify.yaml
+
+permissions:
+  contents: read
+
+jobs:
+  release-bump-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test release bump approvals
+        run: node --test .github/tests/*.test.cjs
