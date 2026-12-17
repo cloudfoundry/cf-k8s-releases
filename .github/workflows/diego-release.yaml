@@ -9,7 +9,7 @@ on:
       - diego/helm/Chart.yaml
       
 env:
-  HELM_REGISTRY_PREFIX: ghcr.io/cloudfoundry/helm/
+  HELM_REGISTRY_PREFIX: ghcr.io/cloudfoundry/helm
 
 jobs:
   diego-image-release:
@@ -36,7 +36,7 @@ jobs:
           CHART_VERSION=$(yq e '.version' helm/Chart.yaml)
 
           # Check if chart available
-          if helm show chart oci://${HELM_REGISTRY_PREFIX}diego --version $CHART_VERSION > /dev/null 2>&1; then
+          if helm show chart oci://${HELM_REGISTRY_PREFIX}/diego --version $CHART_VERSION > /dev/null 2>&1; then
              echo "Helm chart already exists in version $CHART_VERSION."
           else
             helm package ./helm -d ${{ runner.temp }}
