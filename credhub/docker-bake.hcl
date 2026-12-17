@@ -4,12 +4,12 @@ variable "REGISTRY_PREFIX" {
 
 variable "CREDHUB_RELEASE_VERSION" {
   # renovate: dataSource=github-releases depName=Broadcom/credhub-release
-  default = "2.17.0"
+  default = "2.18.0"
 }
 
 variable "IMAGE_VERSION" {
   # renovate: dataSource=github-releases depName=Broadcom/credhub-release
-  default = "2.17.0"
+  default = "2.18.0"
 }
 
 group "default" {
