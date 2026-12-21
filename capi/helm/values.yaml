@@ -407,6 +407,7 @@ cloudController:
         host: http://blobstore.{{ .Values.cloudController.config.systemDomain }}
         region: us-east-1
     storageCliOptionalFlags: ~
+    storageCliLoggingLevel: ~
     performBlobCleanup: true
     diego:
       fileServerUrl: http://fileserver.{{ .Release.Namespace }}.svc.cluster.local:8080
