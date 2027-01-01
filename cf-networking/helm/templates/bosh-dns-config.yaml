@@ -41,7 +41,9 @@ data:
       {{- end }}
       {{- $internalServiceMeshDomains = append $internalServiceMeshDomains $domain }}
       {{- end }}
+      "internal_route_vip_range": "0.0.0.0/0",
       "internal_service_mesh_domains": {{ $internalServiceMeshDomains | toJson }}
+
     }
   bosh-dns.json: |-
     {

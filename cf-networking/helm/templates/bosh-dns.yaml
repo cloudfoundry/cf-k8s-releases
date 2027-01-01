@@ -31,6 +31,24 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
+      initContainers:
+        - name: bosh-dns-adapter-config-validator
+          image: {{ .Values.boshDnsAdapter.image.repository }}:{{ default .Chart.AppVersion .Values.boshDnsAdapter.image.tag }}
+          imagePullPolicy: {{ .Values.boshDnsAdapter.image.imagePullPolicy }}
+          command: ["/usr/local/bin/config-validator"]
+          args: ["-config", "/bosh-dns-adapter/bosh-dns-adapter.json"]
+          {{- if .Values.boshDnsAdapter.resources }}
+          resources:
+            {{- toYaml .Values.boshDnsAdapter.resources | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: bosh-dns-adapter
+              mountPath: /etc/ssl/certs/bosh-dns-adapter
+            - name: bosh-dns-adapter-server-ca
+              mountPath: /etc/ssl/certs/bosh-dns-adapter-server-ca
+            - name: bosh-dns-config
+              mountPath: /bosh-dns-adapter/bosh-dns-adapter.json
+              subPath: bosh-dns-adapter.json
       containers:
         - name: bosh-dns-adapter
           image: {{ .Values.boshDnsAdapter.image.repository }}:{{ default .Chart.AppVersion .Values.boshDnsAdapter.image.tag }}

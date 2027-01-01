@@ -31,6 +31,27 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
     spec:
+      initContainers:
+        - name: service-discovery-controller-config-validator
+          image: {{ .Values.serviceDiscoveryController.image.repository }}:{{ default .Chart.AppVersion .Values.serviceDiscoveryController.image.tag }}
+          imagePullPolicy: {{ .Values.serviceDiscoveryController.image.imagePullPolicy }}
+          command: ["/usr/local/bin/config-validator"]
+          args: ["-config", "/service-discovery-controller/service-discovery-controller.json"]
+          {{- if .Values.serviceDiscoveryController.resources }}
+          resources:
+            {{- toYaml .Values.serviceDiscoveryController.resources | nindent 12 }}
+          {{- end }}
+          volumeMounts:
+            - name: service-discovery-controller
+              mountPath: /etc/ssl/certs/service-discovery-controller
+            - name: client-ca
+              mountPath: /etc/ssl/certs/service-discovery-controller-client-ca
+            {{- if .Values.serviceDiscoveryController.nats.tlsEnabled }}
+            - name: nats-certificate
+              mountPath: /etc/ssl/certs/service-discovery-controller-nats
+            {{- end }}
+            - name: service-discovery-controller-config
+              mountPath: /service-discovery-controller
       containers:
         - name: service-discovery-controller
           image: {{ .Values.serviceDiscoveryController.image.repository }}:{{ default .Chart.AppVersion .Values.serviceDiscoveryController.image.tag }}
